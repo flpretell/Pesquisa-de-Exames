@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesquisa de Exames - Cadastro</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #f0f4f8;
+    color: #1a2b3c;
+    padding: 20px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1000px; margin: 0 auto; }
+  h1 {
+    color: #0b5394;
+    font-size: 1.6rem;
+    margin-bottom: 4px;
+  }
+  .subtitle { color: #5a6b7c; font-size: .9rem; margin-bottom: 20px; }
+  .search-box {
+    position: sticky;
+    top: 0;
+    background: #f0f4f8;
+    padding: 12px 0;
+    z-index: 10;
+  }
+  #search {
+    width: 100%;
+    padding: 14px 18px;
+    font-size: 1.05rem;
+    border: 2px solid #0b5394;
+    border-radius: 10px;
+    outline: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  #search:focus { border-color: #1a73e8; box-shadow: 0 0 0 3px rgba(26,115,232,.2); }
+  .count { font-size: .85rem; color: #5a6b7c; margin: 8px 2px; }
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.07);
+    border-left: 4px solid #0b5394;
+  }
+  .card .solicitado {
+    font-weight: 700;
+    color: #0b5394;
+    font-size: 1rem;
+    margin-bottom: 6px;
+  }
+  .card .label {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: #8a9ba8;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .card .cadastrar {
+    background: #e8f3e8;
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: #1e5631;
+    font-weight: 600;
+  }
+  .no-results {
+    text-align: center;
+    padding: 40px;
+    color: #8a9ba8;
+    font-style: italic;
+  }
+  mark { background: #ffe066; padding: 0 2px; border-radius: 3px; }
+  .hint {
+    background: #fff8e1;
+    border-left: 4px solid #fbbc04;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: .85rem;
+    margin-bottom: 16px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🔍 Pesquisa de Exames – Como Cadastrar</h1>
+  <p class="subtitle">Banco de dados: "Exames que mais geram dúvidas no cadastro"</p>
+
+  <div class="hint">
+    💡 <strong>Dica:</strong> Digite o nome do exame como aparece na guia. A busca filtra automaticamente conforme você digita.
+  </div>
+
+  <div class="search-box">
+    <input type="text" id="search" placeholder="Digite o exame solicitado na guia..." autocomplete="off" autofocus>
+  </div>
+  <div class="count" id="count"></div>
+  <div id="results"></div>
+</div>
+
+<script>
+const dados = [
+  ["Ácido Fólico, pesquisa e/ou dosagem nos eritrócitos","Ácido Fólico eritrocitário"],
+  ["ANCA/P-ANCA/C-ANCA","Anticorpos Anti-Citoplasma de Neutrófilos C e P (ANCA)"],
+  ["Anti fosfolipídeos","Anticoagulante lúpico + Anti beta2glicoproteína IgG e IgM + Anti cardiolipina IgG e IgM"],
+  ["Anti HBc / Anticorpo contra antígeno \"Core\" da Hepatite B (quando NÃO especificado na guia)","Anti HBc IgG (HBCG)"],
+  ["Anti TGB / Anti TBG / Anti tireoglobulina / Anticorpo anti tireoglobulina // Anti AMI TG","Anti tireoglobulina (ATIRO)"],
+  ["Anti TPO / Anticorpo antimicrossonal / Anticorpo Antiperoxidase // Anti AMI TPO","Anti TPO (ATPO)"],
+  ["Anti-antígeno hepatite B / Anticorpo anti hepatite B","Anti Hbs (HBQL)"],
+  ["Anticoagulante lúpico IgG e IgM","Anticoagulante lúpico (ALUPI)"],
+  ["Anticorpo Anti Cardiolipina (quando NÃO especificado na guia)","Anti Cardiolipina IgG, IgM e IgG (CARDA + CARDG + CARDM)"],
+  ["Anticorpo Anti Endomisio (quando NÃO especificado na guia)","Anticorpo Anti Endomisio IgA, IgG e IgM (AENDA + AENDM + AENDG)"],
+  ["Anticorpo Anti Gliadina (quando NÃO especificado na guia)","Anti Gliadina IgA, IgM e IgG (AGLA + AGLM + AGLG)"],
+  ["Anticorpo Anti Transglutaminase (quando NÃO especificado na guia)","Anti Transglutaminase IgA e IgG (ATRAA + ATRAG)"],
+  ["Anticorpo antipneumococo","Anticorpos Anti Streptococcus pneumoniae IgG (PNEUG). Lançar o (AN23) somente quando solicitar os sorotipos."],
+  ["Antígeno Hbs / Antígeno Hepatite B","HBSAG (AAU)"],
+  ["Apolipoproteína A","Apolipoproteína A1 (APOA1)"],
+  ["Ca++ / Cálcio ionizável / Íon de cálcio","Cálcio Iônico (COIO)"],
+  ["Cadeias leves e livres de proteínas no soro / Cadeias leves e livres / Freelite","Cadeias Leves Livres Kappa - Lambda (Freelite) (KAPLA)"],
+  ["Capacidade total de ligação do ferro / Ligação do ferro","Capacidade De Transporte Do Ferro (CTF)"],
+  ["Cariótipo Banda G Alta resolução","Cariótipo Banda G - 100 metáfases (alta resolução) (C10C)"],
+  ["Cariótipo com bandas","Cariótipo Banda G - Sangue Periférico (CARIOG)"],
+  ["Citopatológico colo uterino / Citologia líquida / Papanicolau / Exame preventivo / Citopatologia cervico-vaginal","Citologia em Meio Líquido (CITO)"],
+  ["Coagulograma + TAP + TTP","Só Coagulograma"],
+  ["Coagulograma completo com indicação de RNI (TAP, TTPA, ATIVIDADE, RNI, TS e TC)","Só Coagulograma"],
+  ["Cortisol livre (se não especificado o material)","Cortisol salivar (manhã)"],
+  ["Cultura de orofaringe","Cultg + tsag"],
+  ["Cultura de secreção vaginal","Cultg + tsag"],
+  ["Cultura para gonococo / Cultura para Neisseria","Cultg + tsag"],
+  ["Curva glicêmica (quando NÃO especificada dosagem ou pontos de coleta) - Normal","Curva Glicêmica Clássica (75g) (CGLC)"],
+  ["Curva glicêmica Gestante / Teste de tolerância Gestante (75g ou não especificado)","Teste de Tolerância a Glicose Gestante (75g) (TTGG) - fazer todos os pontos 0, 60 e 120"],
+  ["Deficiência de antitrombina","Antitrombina lll (ATRO3)"],
+  ["Determinação plasmática de FVW antígeno","Fator de Von Willebrand (FVOWI)"],
+  ["Doenças/Infecções Sexualmente Transmissíveis (IST/DST) - SEM guia médica","Check-up de Saúde Sexual Essencial (CHK-SXE) OU Completo (CHK-SXC)"],
+  ["Dosagem de Imunoglobulina A","IgA total"],
+  ["Dosagem de Imunoglobulina E","IgE total"],
+  ["Dosagem de imunoglobulinas (quando não especificado)","IgA + IgM + IgG + IgD + IgE"],
+  ["Dosagem de transferrina","Transferrina (TRANS)"],
+  ["Eletroforese de proteínas séricas com imunofixação","Imunoeletroforese de proteínas (IMUS)"],
+  ["Eletrólitos","Na + K + Ca + Mg"],
+  ["Enzimas eritrocitárias, rastreio para deficiência de fator V - dosagem","PCR para Fator V de Leiden (F5PCR)"],
+  ["EPF 3 amostras","PF1 + PF2 + PF3 (NÃO enviar para apoio!!!)"],
+  ["Espermocultura","Cultg + tsag (Material: esperma)"],
+  ["Estrogênios (no plural)","Estrona (E1) + Estradiol (E2) + Estriol (E3)"],
+  ["ESV cultura para bactérias","CULTG (Material: secreção vaginal)"],
+  ["ESV cultura para fungo","CULFG (Material: secreção vaginal)"],
+  ["Exame micológico direto e cultura","Micológico direto (MICO) + Cultura para fungos (CULFG) - OBS: só lançar antifungigrama se o médico solicitar na guia!"],
+  ["Fator RH / Tipagem sanguínea / Grupo ABO","Grupo Sanguíneo (GS)"],
+  ["Fta-Abs / Teste treponêmico para Sífilis","Fta-Abs IgG e IgM"],
+  ["Função renal (quando NÃO especificado na guia)","Ureia + Creatinina"],
+  ["Genotipagem para HPV / PCR para HPV / Painel HPV / HPV alto e baixo grau","HPVAB ou HPVABX (Paciente escolhe) - Obs: Atenção ao especificar SOMENTE alto risco"],
+  ["Glicemia Média Estimada","Hemoglobina Glicada (HBGL)"],
+  ["Glicose após sobrecarga com dextrosol","Teste de Tolerância a Glicose (75g) (GTT)"],
+  ["Hepatite A total / Anti HAV / Anti VHA / Anti-HAV total (se não especificado)","Hepatite A IgG e IgM"],
+  ["Hepatograma / Função hepática / Enzimas hepáticas (COM exames especificados em parênteses)","Um por um dos exames especificados"],
+  ["Hepatograma / Função hepática / Enzimas hepáticas (SEM exames especificados em parênteses)","Hepatograma / Perfil Hepático"],
+  ["Homa Beta / Homa IR","Glicose + Insulina"],
+  ["IgE Rast para ácaros (se não especificado na guia)","D. Pteronyssinus (D1) + D. Farinae (D2) + Blomia Tropicalis (D201)"],
+  ["IgE Rast para lactose / Alergia à lactose / leite","Alfa Lactoalbumina (F76) + Beta Lactoglobulina (F77) + Caseína (F78)"],
+  ["IgE Rast para Insetos (quando não especificado na guia)","Baratas (I6) + Formiga (I70) + Pernilongo (I71) + Marimbondo (I4) + Mutuca (I204)"],
+  ["IgE Rast para Crustáceos (quando não especificado na guia)","Mexilhão (F37) + Camarão (F24) + Caranguejo - Siri (F23) + Marisco (F207)"],
+  ["IgE Rast para Pólen (quando não especificado na guia)","Gramíneas (GX2) + Árvores (TX4)"],
+  ["IgE Rast para Mofo (quando não especificado na guia)","Fungos (MX1)"],
+  ["IgE Rast para Ovo (quando não especificado na guia)","Clara de ovo (F1) + Gema de Ovo (F75)"],
+  ["IgE Rast para Pó","IgE Rast: Painel Ácaros - Pó de casa (HX2) - Immunocap (APHX2)"],
+  ["Infecção urinária","PU + URUC + TSAG"],
+  ["Insulina livre","Insulina livre (INSL)"],
+  ["Insulina total e livre","Insulina (INS) + Insulina livre (INSL)"],
+  ["Ionograma","Sódio, Potássio, Cloretos, Magnésio, Cálcio e Fósforo"],
+  ["Lactose (quando não especificado)","Teste de Tolerância a Lactose (TLAC)"],
+  ["Ligação do FVW ao colágeno","Ensaio de ligação ao colágeno (Von Willebrand) (FVWC)"],
+  ["Lipidograma (COM exames especificados em parênteses)","Um por um dos exames especificados"],
+  ["Lipidograma (SEM exames especificados em parênteses)","Lipidograma / Perfil lipídico"],
+  ["Lipoproteína A","Lipoproteína A (LPA)"],
+  ["Magnésio, pesquisa e/ou dosagem nos eritrócitos","Magnésio eritrocitário"],
+  ["Parasitológico, colheita múltipla / líquido conservante","Parasitológico MIF (MIF)"],
+  ["PCR Hepatite B / DNA quantitativo Carga viral Hepatite B","PCR para Hepatite B (Quantitativo) - PCRBQ"],
+  ["Peptídeo Natriurético Tipo B / Pró-BNP / BNP","Nt - Pro Bnp (PROBNP)"],
+  ["Perfil de ferro (quando NÃO especificado na guia)","Ferro + Ferritina + Saturação de Transferrina"],
+  ["Pesquisa de ovos e cistos de parasitas / EPF","Parasitológico (PF1)"],
+  ["Pesquisa para mycoplasma e Ureaplasma","CULMU ou CULMUX (Atenção à tabela de exames ginecológicos!)"],
+  ["Pesquisa de neutrófilos hipersegmentados (sem nenhuma outra especificação)","Hemograma"],
+  ["Proteína Tau / P-Tau 217 sérica / Tau Fosforilada","Proteína Tau fosforilada 217 (PTAU217)"],
+  ["Proteínas Totais","Só Proteínas Totais (PT)"],
+  ["Proteínas totais e frações / Proteínas totais e fracionadas // Proteínas totais, albumina e globulina","Proteínas totais e frações (PTF)"],
+  ["Provas de função tireoideana (quando não especificado os exames na guia) / Exames de tireoide","T4L + TSH + T3"],
+  ["Provas de função tireoideana (TSH, T3, T4 e índices) - Especificado na guia","TSH + T3 + T4 + T3L + T4L (se riscado T4 e T3, lançar somente índices - T3L e T4L + TSH)"],
+  ["PSOF (Pesquisa de Sangue Oculto nas Fezes)","Sangue Oculto (SO)"],
+  ["Relação albumina/creatinina (urina)","Microalbuminúria (MICAL)"],
+  ["RNA quantitativo carga viral Hepatite C","PCR para Hepatite C (Quantitativo) - HCVQT"],
+  ["Sorologia para hepatite B","Anti HBs + HBSag (HBQL + AAU)"],
+  ["Sorologias quando não especificadas (hepatite B, hepatite A, toxoplasmose, citomegalovirus...)","IgG e IgM"],
+  ["Swab nasal","Cultg + tsag"],
+  ["Teste de intolerância a glúten // Glúten (quando não especificado)","Anti endomísio IgA e IgG + Anti Gliadina IgA e IgG + Anti Transglutaminase IgA e IgG"],
+  ["Teste disbiose // Pesquisa INDICAN","INDIC"],
+  ["Teste genético de tolerância à lactose","LACTGS OU LACTGSG - Swab bucal OU sangue"],
+  ["Teste indireto de antiglobulina humana (TIA)","Coombs Indireto (COIN)"],
+  ["Teste NÃO treponêmico para Sífilis / Soro Lues / Sorologia para Lues","VDRL"],
+  ["Testosterona livre calculada","Testosterona Livre"],
+  ["Testosterona total e frações","Testosterona total + testosterona livre"],
+  ["TP (RNI) / RNI","TAP"],
+  ["Transaminases","TGO + TGP"],
+  ["Triagem de falcização de hemácias","Hemoglobina S (HBS)"],
+  ["Urocultura + CC + TSA","URUC + TSAG"],
+  ["Varicela // Varicela Zoster // Herpes Zoster (sem especificação)","Sorologia para Herpes Zoster IgG e IgM (HERZG + HERZM)"],
+  ["Zinco, pesquisa e/ou dosagem nos eritrócitos","Zinco eritrocitário"]
+];
+
+const searchEl = document.getElementById('search');
+const resultsEl = document.getElementById('results');
+const countEl = document.getElementById('count');
+
+function normalize(str){
+  return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+
+function highlight(text, termo){
+  if(!termo) return text;
+  const nText = normalize(text);
+  const nTermo = normalize(termo);
+  let result = "", lastIndex = 0, idx;
+  while((idx = nText.indexOf(nTermo, lastIndex)) !== -1){
+    result += text.substring(lastIndex, idx);
+    result += "<mark>" + text.substring(idx, idx + termo.length) + "</mark>";
+    lastIndex = idx + termo.length;
+  }
+  result += text.substring(lastIndex);
+  return result;
+}
+
+function render(termo){
+  const nTermo = normalize(termo.trim());
+  const filtrados = nTermo === ""
+    ? dados
+    : dados.filter(d => normalize(d[0]).includes(nTermo) || normalize(d[1]).includes(nTermo));
+
+  if(filtrados.length === 0){
+    resultsEl.innerHTML = '<div class="no-results">Nenhum exame encontrado. Tente outro termo.</div>';
+    countEl.textContent = "0 resultados";
+    return;
+  }
+
+  countEl.textContent = filtrados.length + (filtrados.length === 1 ? " resultado" : " resultados");
+  resultsEl.innerHTML = filtrados.map(d => `
+    <div class="card">
+      <span class="label">Exame solicitado na guia</span>
+      <div class="solicitado">${highlight(d[0], termo.trim())}</div>
+      <span class="label">Como cadastrar</span>
+      <div class="cadastrar">${highlight(d[1], termo.trim())}</div>
+    </div>
+  `).join("");
+}
+
+searchEl.addEventListener('input', e => render(e.target.value));
+render("");
+</script>
+</body>
+</html>
